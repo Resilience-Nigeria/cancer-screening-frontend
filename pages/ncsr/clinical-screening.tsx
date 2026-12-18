@@ -55,11 +55,11 @@ import { CERVICAL_RISK_GROUPS, cervicalRiskPatch } from "../../lib/cervicalRisk"
 import DateOfBirthField from "../components/DateOfBirthField";
 import BiodataExtraFields from "../components/BiodataExtraFields";
 import { findTest } from "../../lib/screeningTests";
-import LabTestsPanel from "../components/LabTestsPanel";
-import BreastNextStep from "../components/BreastNextStep";
-import ReportSummary from "../components/ReportSummary";
+import LabTestsPanel from "../../components/LabTestsPanel";
+import BreastNextStep from "../../components/BreastNextStep";
+import ReportSummary from "../../components/ReportSummary";
 import { breastNextStep, hydrateBreastScreening } from "../../lib/screeningWizardConfig";
-import SearchableSelect from "../components/SearchableSelect";
+import SearchableSelect from "../../components/SearchableSelect";
 import { getPreviousRoute, routeLabel } from "../../lib/routeHistory";
 
 // ---------------------------------------------------------------------------

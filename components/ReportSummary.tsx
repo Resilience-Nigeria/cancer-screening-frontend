@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Sparkles, Loader2, Upload, X, CheckSquare, Square, AlertTriangle } from "lucide-react";
 import toast from "react-hot-toast";
-import api from "../../lib/api";
-import { friendlyError } from "../../lib/apiError";
-import { BIOPSY_PROCEDURE_OPTIONS, BREAST_CHANGE_OPTIONS, CBE_RESULT_OPTIONS } from "../../lib/screeningWizardConfig";
+import api from "../lib/api";
+import { friendlyError } from "../lib/apiError";
+import { BIOPSY_PROCEDURE_OPTIONS, BREAST_CHANGE_OPTIONS, CBE_RESULT_OPTIONS } from "../lib/screeningWizardConfig";
 
 /**
  * AI-assisted summary of an uploaded breast report (simulation report §9).

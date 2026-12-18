@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRightCircle, CalendarPlus, CheckCircle2, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
-import api from "../../lib/api";
-import { friendlyError } from "../../lib/apiError";
-import { breastNextStep } from "../../lib/screeningWizardConfig";
+import api from "../lib/api";
+import { friendlyError } from "../lib/apiError";
+import { breastNextStep } from "../lib/screeningWizardConfig";
 
 /**
  * Simulation report §5 — after an abnormal CBE, recommend the next evaluation by age
