@@ -5,7 +5,7 @@ import api from "../lib/api";
 import { friendlyError } from "../lib/apiError";
 
 /**
- * The client's screening voucher: generate one, see what's left, the tests paid from it and what the client still
+ * The client's screening voucher (generated automatically when breast screening starts): see what's left, the tests paid from it and what the client still
  * owes; link the client to a retainer organisation (e.g. NNPC). Shown on the breast step of clinical screening.
  *
  * Usage: <ClientVoucherCard clientId={client.clientId} visitId={visitId} />
@@ -25,7 +25,6 @@ type Data = {
 
 export default function ClientVoucherCard({ clientId, visitId, compact }: { clientId: string; visitId?: number | null; compact?: boolean }) {
   const [d, setD] = useState<Data | null>(null);
-  const [busy, setBusy] = useState(false);
   const [linking, setLinking] = useState(false);
   const [orgs, setOrgs] = useState<{ id: number; name: string }[]>([]);
   const [orgId, setOrgId] = useState("");
@@ -39,19 +38,6 @@ export default function ClientVoucherCard({ clientId, visitId, compact }: { clie
     api.get(`/clients/${encodeURIComponent(clientId)}/voucher`).then(({ data }) => setD(data)).catch(() => setD(null));
   }, [clientId]);
   useEffect(load, [load]);
-
-  async function issue() {
-    setBusy(true);
-    try {
-      const { data } = await api.post(`/clients/${encodeURIComponent(clientId)}/vouchers`, { visitId: visitId || null });
-      toast.success(data.message ?? "Voucher generated.");
-      load();
-    } catch (e) {
-      toast.error(friendlyError(e, "Could not generate the voucher."));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function openLink() {
     setLinking(true);
@@ -104,15 +90,10 @@ export default function ClientVoucherCard({ clientId, visitId, compact }: { clie
         <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
           <p className="text-sm text-gray-600 dark:text-gray-300">
             {d.retainer
-              ? `${d.retainer.organization} pays for this client's screening${d.retainer.capPerClient ? ` (up to ${naira(d.retainer.capPerClient)})` : ""}. Generate the retainer voucher to bill them.`
-              : `No voucher. A voucher pays for this client's breast screening tests, up to ${naira(d.defaultCap)}, once approved.`}
+              ? `${d.retainer.organization} pays for this client's screening${d.retainer.capPerClient ? ` (up to ${naira(d.retainer.capPerClient)})` : ""}. Their voucher is generated automatically when screening starts.`
+              : `No voucher yet. It is generated automatically when breast screening starts, and pays for the breast screening tests up to ${naira(d.defaultCap)} once approved.`}
             {d.history?.[0] ? <span className="block text-xs text-gray-500 mt-1">Last: {d.history[0].code} — {d.history[0].statusLabel}{d.history[0].decisionNote ? ` (${d.history[0].decisionNote})` : ""}</span> : null}
           </p>
-          {d.canIssue ? (
-            <button type="button" onClick={issue} disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-700 hover:bg-green-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 shrink-0">
-              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ticket className="w-4 h-4" />} Generate voucher
-            </button>
-          ) : null}
         </div>
       ) : (
         <div className="mt-3 space-y-2">

@@ -181,7 +181,6 @@ function VouchersTab({ meta, onChanged }: { meta: Meta; onChanged: () => void })
   const [last, setLast] = useState(1);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
-  const [issuing, setIssuing] = useState(false);
 
   const load = useCallback(async (p = page) => {
     setLoading(true);
@@ -230,13 +229,12 @@ function VouchersTab({ meta, onChanged }: { meta: Meta; onChanged: () => void })
           <option value="voucher">Vouchers only</option>
           <option value="retainer">Retainers only</option>
         </select>
-        <button type="button" className={btnOutline} onClick={() => setIssuing(true)}><Plus className="w-4 h-4" /> Generate voucher</button>
       </div>
 
       {loading && !rows.length ? (
         <div className="py-12 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-green-700" /></div>
       ) : !rows.length ? (
-        <div className={`${card} border-dashed p-10 text-center text-sm text-gray-500`}>No vouchers here.</div>
+        <div className={`${card} border-dashed p-10 text-center text-sm text-gray-500`}>No vouchers here. A voucher is generated automatically when a client's breast screening starts.</div>
       ) : (
         <div className={loading ? "opacity-60" : ""}>
           <div className="grid gap-3 md:grid-cols-2 xl:hidden">
@@ -294,42 +292,7 @@ function VouchersTab({ meta, onChanged }: { meta: Meta; onChanged: () => void })
       )}
 
       {open != null ? <VoucherDetail id={open} onClose={() => setOpen(null)} onChanged={refresh} /> : null}
-      {issuing ? <IssueModal onClose={() => setIssuing(false)} onDone={(id) => { setIssuing(false); refresh(); setOpen(id); }} /> : null}
     </div>
-  );
-}
-
-function IssueModal({ onClose, onDone }: { onClose: () => void; onDone: (id: number) => void }) {
-  const [clientId, setClientId] = useState("");
-  const [notes, setNotes] = useState("");
-  const [busy, setBusy] = useState(false);
-  async function go() {
-    if (!clientId.trim()) return toast.error("Enter the Client ID.");
-    setBusy(true);
-    try {
-      const { data } = await api.post(`/clients/${encodeURIComponent(clientId.trim())}/vouchers`, { notes: notes.trim() || null });
-      toast.success(data.message ?? "Voucher generated.");
-      onDone(data.voucher.id);
-    } catch (e) {
-      toast.error(friendlyError(e, "Could not generate the voucher."));
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <Modal title="Generate a voucher" onClose={onClose}>
-      <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-        For a client having breast screening. Retainer clients (their organisation pays) are recognised automatically.
-      </p>
-      <label className={label}>Client ID</label>
-      <input className={input} value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="e.g. TKL-000123" autoFocus />
-      <label className={`${label} mt-3`}>Notes (optional)</label>
-      <textarea className={input} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
-      <div className="mt-4 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
-        <button type="button" className={btnOutline} onClick={onClose}>Cancel</button>
-        <button type="button" className={btnPrimary} onClick={go} disabled={busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ticket className="w-4 h-4" />} Generate</button>
-      </div>
-    </Modal>
   );
 }
 
