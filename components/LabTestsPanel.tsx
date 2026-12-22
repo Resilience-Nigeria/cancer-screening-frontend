@@ -11,6 +11,7 @@ import SampleDeleteButton from "./SampleDeleteButton";
 import ScreeningActionModal from "./ScreeningActionModal";
 import SampleCorrectButton from "./SampleCorrectButton";
 import ClientIdentifiers from "./ClientIdentifiers";
+import ClientVoucherCard, { VoucherQuote } from "./ClientVoucherCard";
 
 const chip: Record<string, string> = {
   normal: "bg-green-100 text-green-800",
@@ -407,6 +408,11 @@ export default function LabTestsPanel({
       {/* ── Patient ID and linked numbers (NCSR Client ID + service codes, lab and referral numbers) ── */}
       {!clientId.startsWith("OFFLINE-") && <ClientIdentifiers key={`${clientId}-${rows.length}`} clientId={clientId} />}
 
+      {/* ── Screening voucher / retainer (breast screening) ── */}
+      {cancerType === "breast" && !clientId.startsWith("OFFLINE-") && (
+        <ClientVoucherCard key={`v-${clientId}-${rows.map((x) => `${x.sampleId}:${x.status}`).join(",")}`} clientId={clientId} visitId={visitId} />
+      )}
+
       {/* ── Screenings done ───────────────────────────────────────────── */}
       <section className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
         <div className="flex items-center gap-2 mb-3">
@@ -517,6 +523,11 @@ export default function LabTestsPanel({
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+              {modal.mode === "collect" && (
+                <div className="mb-4">
+                  <VoucherQuote clientId={clientId} testType={modal.testKey} />
+                </div>
+              )}
               <ScreeningActionModal
                 key={modalKey}
                 mode={modal.mode}

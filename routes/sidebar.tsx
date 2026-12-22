@@ -29,6 +29,7 @@ import {
   CalendarClock,
   Route as RouteIcon,
   Contact,
+  Ticket,
 } from "lucide-react";
 import { ComponentType } from "react";
 
@@ -112,6 +113,7 @@ const routes: IRoute[] = [
       { path: "/ncsr/follow-up-schedules", icon: CalendarClock, name: "Follow-up Schedules" },
       { path: "/ncsr/outcomes", icon: SheetIcon, name: "Outcomes" },
       { path: "/ncsr/indigency-support", icon: HeartHandshake, name: "Indigency Support" },
+      { path: "/ncsr/vouchers-page", icon: Ticket, name: "Vouchers & Payments" },
     ],
   },
 
